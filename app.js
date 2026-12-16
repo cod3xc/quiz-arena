@@ -602,7 +602,7 @@
     const pct = total ? Math.round((score / total) * 100) : 0;
     $('resQuizTitle').textContent = `${state.activeQuiz.title} · ${state.mode === 'exam' ? 'Экзамен' : 'Kahoot'}`;
     $('resHeadline').textContent =
-      pct >= 90 ? '🔥 Мощно! Готов к финалу' : pct >= 75 ? '💪 Хорошо, но добьём ошибки' : '🎯 Есть пробелы — разбираем ошибки';
+      pct >= 90 ? '🔥 Мощно! Готов к файналу' : pct >= 75 ? '💪 Хорошо, но добьём ошибки' : '🎯 Есть пробелы — разбираем ошибки';
     $('resMeta').textContent = `Время: ${formatTime(state.elapsedSec)} · Ошибок: ${wrongOriginals.length}${state.mode === 'practice' ? ` · Макс. серия: 🔥 ${state.maxStreak}` : ''}`;
     $('resScoreBig').textContent = `${score}/${total}`;
     $('resScorePct').textContent = `${pct}%`;
