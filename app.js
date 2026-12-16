@@ -8,6 +8,8 @@
     mode: 'practice', // 'practice' | 'exam'
     partFilter: 'ALL',
     subjectFilter: 'ALL',
+    theorySubjectId: '',
+    theoryQuery: '',
     sound: true,
     allQuizzes: [],
     activeQuiz: null,
@@ -186,10 +188,80 @@
 
   // ---------- Views ----------
   function showView(id) {
-    ['viewLobby', 'viewQuiz', 'viewResults'].forEach((v) => {
+    ['viewLobby', 'viewTheory', 'viewQuiz', 'viewResults'].forEach((v) => {
       $(v).classList.toggle('active', v === id);
     });
+    if ($('btnNavTheory')) {
+      $('btnNavTheory').classList.toggle('active', id === 'viewTheory');
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // ---------- Theory View ----------
+  function renderTheory() {
+    const packs = toArr(window.BUILTIN_THEORY);
+    if (!packs.length) {
+      $('theoryHead').innerHTML = '<h2>Теория пока не добавлена</h2>';
+      $('theoryList').innerHTML = '';
+      return;
+    }
+    if (!state.theorySubjectId || !packs.some((p) => p.id === state.theorySubjectId)) {
+      state.theorySubjectId = packs[0].id;
+    }
+    const bar = $('theorySubjectBar');
+    bar.innerHTML = '';
+    packs.forEach((p) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = `subject-pill${p.id === state.theorySubjectId ? ' active' : ''}`;
+      b.textContent = `${p.tag} (${toArr(p.sections).length})`;
+      b.addEventListener('click', () => {
+        state.theorySubjectId = p.id;
+        renderTheory();
+      });
+      bar.appendChild(b);
+    });
+
+    const activePack = packs.find((p) => p.id === state.theorySubjectId) || packs[0];
+    $('theoryHead').innerHTML = `
+      <h2>${escHtml(activePack.title)}</h2>
+      <p>${escHtml(activePack.subtitle || '')}</p>
+    `;
+
+    const q = state.theoryQuery.trim().toLowerCase();
+    const sections = toArr(activePack.sections)
+      .map((sec) => {
+        const bullets = toArr(sec.bullets);
+        if (!q) return { ...sec, bullets };
+        const titleHit = (sec.title || '').toLowerCase().includes(q) || (sec.badge || '').toLowerCase().includes(q);
+        const matchedBullets = titleHit
+          ? bullets
+          : bullets.filter((b) => b.toLowerCase().includes(q));
+        return { ...sec, bullets: matchedBullets };
+      })
+      .filter((sec) => sec.bullets.length > 0);
+
+    const listEl = $('theoryList');
+    if (!sections.length) {
+      listEl.innerHTML = `<div class="theory-empty">По запросу «${escHtml(state.theoryQuery)}» в этом предмете ничего не найдено.</div>`;
+      return;
+    }
+
+    listEl.innerHTML = sections
+      .map(
+        (sec) => `
+        <details class="theory-card" open>
+          <summary>
+            <span>${escHtml(sec.title)}</span>
+            ${sec.badge ? `<span class="theory-badge">${escHtml(sec.badge)}</span>` : ''}
+          </summary>
+          <ul class="theory-bullets">
+            ${sec.bullets.map((b) => `<li>${formatInline(b)}</li>`).join('')}
+          </ul>
+        </details>
+      `
+      )
+      .join('');
   }
 
   // ---------- Lobby ----------
@@ -794,6 +866,44 @@
   function bindEvents() {
     $('brandHome').addEventListener('click', () => {
       clearInterval(state.timerId);
+      renderLobby();
+      showView('viewLobby');
+    });
+
+    $('btnNavTheory').addEventListener('click', () => {
+      if ($('viewTheory').classList.contains('active')) {
+        renderLobby();
+        showView('viewLobby');
+      } else {
+        clearInterval(state.timerId);
+        renderTheory();
+        showView('viewTheory');
+      }
+    });
+
+    document.querySelectorAll('.nav-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        if (tab.dataset.tab === 'theory') {
+          renderTheory();
+          showView('viewTheory');
+        } else {
+          renderLobby();
+          showView('viewLobby');
+        }
+      });
+    });
+
+    $('theorySearch').addEventListener('input', (e) => {
+      state.theoryQuery = e.target.value;
+      renderTheory();
+    });
+
+    $('btnTheoryToTests').addEventListener('click', () => {
+      const packs = toArr(window.BUILTIN_THEORY);
+      const activePack = packs.find((p) => p.id === state.theorySubjectId);
+      if (activePack && activePack.tag) {
+        state.subjectFilter = activePack.tag;
+      }
       renderLobby();
       showView('viewLobby');
     });
