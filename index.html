@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz Arena — Kahoot-Style Exam Trainer</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+
+  <header class="topbar">
+    <div class="brand" id="brandHome" title="На главную">
+      <span class="brand-badge">QA</span>
+      <div>
+        <div class="brand-title">Quiz Arena</div>
+        <div class="brand-sub">Kahoot-style Exam Trainer</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-ghost" id="btnSound" title="Звук (вкл/выкл)">🔊 Звук</button>
+      <button class="btn btn-accent" id="btnOpenImport">+ Добавить тест</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- LOBBY VIEW -->
+    <section id="viewLobby" class="view active">
+      <div class="hero-card">
+        <div class="hero-text">
+          <h1>Выбери вариант и режим</h1>
+          <p>Прогоняй тесты в стиле Kahoot, добивай только ошибки и загружай свои тесты по любым предметам через JSON.</p>
+        </div>
+        <div class="mode-panel">
+          <div class="control-group">
+            <label>Режим</label>
+            <div class="segmented" id="modeToggle">
+              <button type="button" class="seg-btn active" data-mode="practice">⚡ Kahoot (сразу ответ)</button>
+              <button type="button" class="seg-btn" data-mode="exam">📝 Экзамен (как финал)</button>
+            </div>
+          </div>
+          <div class="control-group">
+            <label>Секции</label>
+            <div class="segmented" id="partFilter">
+              <button type="button" class="seg-btn active" data-part="ALL">Все (40)</button>
+              <button type="button" class="seg-btn" data-part="A">Part A</button>
+              <button type="button" class="seg-btn" data-part="B">Part B</button>
+              <button type="button" class="seg-btn" data-part="C">Part C</button>
+            </div>
+          </div>
+          <div class="control-row">
+            <label class="checkbox-pill">
+              <input type="checkbox" id="chkShuffleQ" />
+              <span>Перемешать вопросы</span>
+            </label>
+            <label class="checkbox-pill">
+              <input type="checkbox" id="chkShuffleOpt" />
+              <span>Перемешать варианты</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <h2>Доступные тесты</h2>
+        <span class="muted" id="quizCountLabel"></span>
+      </div>
+      <div class="subject-bar" id="subjectBar"></div>
+      <div class="quiz-grid" id="quizGrid"></div>
+    </section>
+
+    <!-- QUIZ VIEW -->
+    <section id="viewQuiz" class="view">
+      <div class="quiz-hud">
+        <div class="hud-left">
+          <button class="btn btn-ghost btn-sm" id="btnExitQuiz">← Выйти</button>
+          <span class="hud-title" id="hudTitle"></span>
+        </div>
+        <div class="hud-center">
+          <span class="pill pill-part" id="hudPart">Part A</span>
+          <span class="pill pill-count" id="hudProgress">1 / 40</span>
+          <span class="pill pill-streak hidden" id="hudStreak">🔥 0</span>
+        </div>
+        <div class="hud-right">
+          <span class="pill pill-timer" id="hudTimer">00:00</span>
+          <button class="btn btn-ghost btn-sm" id="btnToggleMap">Карта</button>
+          <button class="btn btn-danger btn-sm hidden" id="btnFinishEarly">Завершить</button>
+        </div>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+
+      <!-- Question Map Drawer -->
+      <div class="q-map hidden" id="qMap"></div>
+
+      <!-- Part C Case Box -->
+      <details class="case-box hidden" id="caseBox" open>
+        <summary id="caseSummary">Case Study</summary>
+        <div class="case-body">
+          <p id="caseIntro"></p>
+          <div class="case-table-wrap">
+            <table class="case-table" id="caseTable"></table>
+          </div>
+        </div>
+      </details>
+
+      <!-- Question Card -->
+      <article class="question-card">
+        <div class="q-meta">
+          <span class="q-number" id="qNumber">Question 1</span>
+          <span class="q-rule" id="qRule">Choose 1 answer</span>
+        </div>
+        <div class="q-prompt" id="qPrompt"></div>
+        <pre class="q-code hidden" id="qCode"></pre>
+      </article>
+
+      <!-- Kahoot Tiles -->
+      <div class="options-grid" id="optionsGrid"></div>
+
+      <!-- Instant Feedback Banner (Practice Mode) -->
+      <div class="feedback-banner hidden" id="feedbackBanner">
+        <div class="fb-head" id="fbHead"></div>
+        <div class="fb-body" id="fbBody"></div>
+      </div>
+
+      <!-- Bottom Controls -->
+      <div class="quiz-footer">
+        <div class="kbd-hint">Клавиши: <kbd>1–5</kbd> или <kbd>A–E</kbd> выбор · <kbd>Enter</kbd> ответить / далее</div>
+        <div class="footer-btns">
+          <button class="btn btn-ghost" id="btnPrev">← Назад</button>
+          <button class="btn btn-primary btn-lg" id="btnSubmit">Ответить</button>
+          <button class="btn btn-accent btn-lg hidden" id="btnNext">Дальше →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESULTS VIEW -->
+    <section id="viewResults" class="view">
+      <div class="results-actions-bar">
+        <button class="btn btn-ghost" id="btnBackLobby">← Все тесты</button>
+        <div class="results-actions-right">
+          <button class="btn btn-warning hidden" id="btnRetryWrong">🔁 Добить только ошибки</button>
+          <button class="btn btn-ghost" id="btnRetryAll">↻ Пройти заново</button>
+          <button class="btn btn-accent" id="btnCopyMistakes">📋 Скопировать ошибки</button>
+        </div>
+      </div>
+
+      <!-- Screenshot-Friendly Summary Card -->
+      <div class="result-card" id="screenshotArea">
+        <div class="result-hero">
+          <div>
+            <div class="result-badge" id="resQuizTitle">Variant 1</div>
+            <h2 class="result-headline" id="resHeadline">Результат</h2>
+            <div class="result-sub" id="resMeta"></div>
+          </div>
+          <div class="score-ring" id="scoreRing">
+            <div class="score-big" id="resScoreBig">0/40</div>
+            <div class="score-pct" id="resScorePct">0%</div>
+          </div>
+        </div>
+
+        <div class="part-breakdown" id="partBreakdown"></div>
+
+        <div class="mistakes-header">
+          <h3 id="mistakesTitle">Неправильные ответы</h3>
+          <div class="mistakes-filters">
+            <button class="btn btn-sm btn-ghost active" id="btnShowWrong">Только ошибки</button>
+            <button class="btn btn-sm btn-ghost" id="btnShowAll">Все вопросы</button>
+            <label class="checkbox-pill compact-toggle">
+              <input type="checkbox" id="chkCompactShot" />
+              <span>Компактно (для скрина)</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="review-list" id="reviewList"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- IMPORT MODAL -->
+  <div class="modal-backdrop hidden" id="importModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Добавить свой тест (JSON)</h3>
+        <button class="icon-close" id="btnCloseImport">✕</button>
+      </div>
+      <p class="muted">
+        Загрузи `.json` файл или вставь JSON ниже — тест сохранится в браузере (LocalStorage) и будет доступен всегда.
+      </p>
+      <div class="import-tools">
+        <label class="btn btn-ghost btn-sm file-btn">
+          📁 Загрузить .json
+          <input type="file" id="fileImport" accept=".json,application/json" hidden />
+        </label>
+        <button class="btn btn-ghost btn-sm" id="btnLoadSample">✨ Вставить шаблон</button>
+        <button class="btn btn-accent btn-sm" id="btnCopyAiPrompt">🤖 Скопировать промпт для ИИ</button>
+      </div>
+      <textarea id="importTextarea" rows="12" placeholder='{"title": "My Exam", "subtitle": "Topic", "questions": [...]}'></textarea>
+      <div class="import-error hidden" id="importError"></div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" id="btnCancelImport">Отмена</button>
+        <button class="btn btn-primary" id="btnConfirmImport">Сохранить тест</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+
+  <!-- Built-in quiz packs: add more <script src="data/subject.js"></script> lines here -->
+  <script src="data/quizzes.js"></script>
+  <script src="data/iwamad.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
