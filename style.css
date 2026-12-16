@@ -67,22 +67,25 @@ body {
   align-items: center;
   gap: 12px;
   cursor: pointer;
+  min-width: 0;
 }
 .brand-badge {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
   background: linear-gradient(135deg, #e21b3c, #7c3aed 60%, #1368ce);
   display: grid;
   place-items: center;
   font-weight: 900;
-  font-size: 1rem;
+  font-size: 0.95rem;
   letter-spacing: 0.5px;
   box-shadow: 0 4px 16px rgba(124, 58, 237, 0.45);
 }
-.brand-title { font-weight: 800; font-size: 1.1rem; line-height: 1.1; }
-.brand-sub { font-size: 0.78rem; color: var(--muted); }
-.topbar-actions { display: flex; gap: 10px; align-items: center; }
+.brand-title { font-weight: 800; font-size: 1.05rem; line-height: 1.15; }
+.brand-sub { font-size: 0.76rem; color: var(--muted); }
+.topbar-actions { display: flex; gap: 10px; align-items: center; flex-shrink: 0; }
+.show-xs { display: none; }
 
 /* CONTAINER & VIEWS */
 .container {
@@ -722,8 +725,46 @@ kbd {
 }
 
 @media (max-width: 760px) {
-  .hero-card { grid-template-columns: 1fr; }
-  .options-grid { grid-template-columns: 1fr; }
+  .hero-card { grid-template-columns: 1fr; padding: 16px; gap: 16px; }
+  .options-grid { grid-template-columns: 1fr; gap: 10px; }
   .option-tile.color-E { grid-column: auto; }
   .kbd-hint { display: none; }
+}
+
+@media (max-width: 600px) {
+  .hide-xs { display: none; }
+  .show-xs { display: inline; }
+  .topbar {
+    padding: 8px 12px;
+    gap: 8px;
+  }
+  .brand { gap: 8px; }
+  .brand-badge {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    font-size: 0.72rem;
+    box-shadow: 0 2px 8px rgba(124, 58, 237, 0.35);
+  }
+  .brand > div { min-width: 0; }
+  .brand-title {
+    font-size: 0.86rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .brand-sub { display: none; }
+  .topbar-actions { gap: 6px; }
+  .topbar-actions .btn {
+    padding: 6px 10px;
+    font-size: 0.78rem;
+    border-radius: 9px;
+    white-space: nowrap;
+  }
+  #btnSound { padding: 6px 9px; }
+  .container { padding: 14px 12px 44px; }
+  .question-card { padding: 15px 16px; margin-bottom: 12px; }
+  .q-prompt { font-size: 1.02rem; }
+  .option-tile { padding: 12px 14px; min-height: 58px; font-size: 0.92rem; gap: 10px; }
+  .tile-badge { width: 32px; height: 32px; font-size: 0.72rem; }
 }
