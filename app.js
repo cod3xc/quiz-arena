@@ -800,7 +800,9 @@
 
     $('btnSound').addEventListener('click', () => {
       state.sound = !state.sound;
-      $('btnSound').textContent = state.sound ? '🔊 Звук' : '🔇 Без звука';
+      $('btnSound').innerHTML = state.sound
+        ? '<span class="sound-icon">🔊</span><span class="hide-xs"> Звук</span>'
+        : '<span class="sound-icon">🔇</span><span class="hide-xs"> Без звука</span>';
     });
 
     $('modeToggle').querySelectorAll('.seg-btn').forEach((btn) => {
