@@ -171,7 +171,16 @@
 
   function refreshQuizzes() {
     const builtins = toArr(window.BUILTIN_QUIZZES).map((q) => normalizeQuiz(q, true));
-    const customs = loadCustomQuizzes();
+    const builtinKeys = new Set(
+      builtins.map((q) => `${q.title.trim().toLowerCase()}::${q.questions.length}`)
+    );
+    const rawCustoms = loadCustomQuizzes();
+    const customs = rawCustoms.filter(
+      (q) => !builtinKeys.has(`${q.title.trim().toLowerCase()}::${q.questions.length}`)
+    );
+    if (customs.length !== rawCustoms.length) {
+      saveCustomQuizzes(customs);
+    }
     state.allQuizzes = [...builtins, ...customs];
   }
 
