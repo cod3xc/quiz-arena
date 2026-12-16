@@ -16,6 +16,7 @@
       <div class="brand-title">ИИ Слоп для ИТМщиков</div>
     </div>
     <div class="topbar-actions">
+      <button class="btn btn-ghost" id="btnNavTheory" title="Теория и шпаргалки">📚<span class="hide-xs"> Теория</span></button>
       <button class="btn btn-ghost" id="btnSound" title="Звук (вкл/выкл)"><span class="sound-icon">🔊</span><span class="hide-xs"> Звук</span></button>
       <button class="btn btn-accent" id="btnOpenImport">+ <span class="hide-xs">Добавить тест</span><span class="show-xs">Тест</span></button>
     </div>
@@ -24,6 +25,10 @@
   <main class="container">
     <!-- LOBBY VIEW -->
     <section id="viewLobby" class="view active">
+      <div class="main-nav-tabs">
+        <button type="button" class="nav-tab active" data-tab="lobby">📝 Тесты и варианты</button>
+        <button type="button" class="nav-tab" data-tab="theory">📚 Теория и шпаргалки</button>
+      </div>
       <div class="hero-card">
         <div class="hero-text">
           <h1>Выбери вариант и режим</h1>
@@ -65,6 +70,25 @@
       </div>
       <div class="subject-bar" id="subjectBar"></div>
       <div class="quiz-grid" id="quizGrid"></div>
+    </section>
+
+    <!-- THEORY VIEW -->
+    <section id="viewTheory" class="view">
+      <div class="main-nav-tabs">
+        <button type="button" class="nav-tab" data-tab="lobby">📝 Тесты и варианты</button>
+        <button type="button" class="nav-tab active" data-tab="theory">📚 Теория и шпаргалки</button>
+      </div>
+
+      <div class="theory-toolbar">
+        <div class="subject-bar" id="theorySubjectBar"></div>
+        <div class="theory-controls">
+          <input type="search" id="theorySearch" class="theory-search" placeholder="🔍 Поиск по теории (umask, nmcli, fetch, JWT...)" />
+          <button type="button" class="btn btn-primary btn-sm" id="btnTheoryToTests">▶ К тестам</button>
+        </div>
+      </div>
+
+      <div class="theory-head" id="theoryHead"></div>
+      <div class="theory-list" id="theoryList"></div>
     </section>
 
     <!-- QUIZ VIEW -->
@@ -210,6 +234,7 @@
   <!-- Built-in quiz packs: add more <script src="data/subject.js"></script> lines here -->
   <script src="data/quizzes.js"></script>
   <script src="data/iwamad.js"></script>
+  <script src="data/theory.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
